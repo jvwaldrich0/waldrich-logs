@@ -4,8 +4,21 @@
 #include "desk.h"
 
 #include <QCoreApplication>
+#include <QDBusAbstractAdaptor>
 #include <QSocketNotifier>
 #include <iostream>
+
+class Plasma : public QDBusAbstractAdaptor // the way Plasma lets others answer a notice
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.NotificationManager")
+
+public:
+    explicit Plasma(QObject *parent) : QDBusAbstractAdaptor(parent) {}
+
+public Q_SLOTS:
+    void InvokeAction(uint number, const QString &action) { Q_EMIT static_cast<Desktop *>(parent())->ActionInvoked(number, action); }
+};
 
 int main(int argc, char **argv)
 {
@@ -17,8 +30,9 @@ int main(int argc, char **argv)
         systemd.units[QString::fromLocal8Bit(argv[i])] = {u"A service of the story"_s, u"failed"_s, u"failed"_s, u"exit-code"_s, 1};
     Systemd own(QDBusConnection::sessionBus());
     Desktop desktop;
+    new Plasma(&desktop);
     auto session = QDBusConnection::sessionBus();
-    session.registerObject(u"/org/freedesktop/Notifications"_s, &desktop, QDBusConnection::ExportScriptableContents);
+    session.registerObject(u"/org/freedesktop/Notifications"_s, &desktop, QDBusConnection::ExportScriptableContents | QDBusConnection::ExportAdaptors);
     session.registerService(u"org.freedesktop.Notifications"_s);
     QObject::connect(&desktop, &Desktop::asked, &app, [&] { std::cout << "notice " << desktop.all.size() << ": " << qPrintable(desktop.all.last().title) << " | " << qPrintable(desktop.all.last().text) << " | " << qPrintable(desktop.all.last().actions.join(u',')) << std::endl; });
     QSocketNotifier in(0, QSocketNotifier::Read);
@@ -38,3 +52,5 @@ int main(int argc, char **argv)
     });
     return app.exec();
 }
+
+#include "rig.moc"

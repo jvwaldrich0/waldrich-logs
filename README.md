@@ -36,7 +36,7 @@ A small service of your user, `vitro-logsd`, hears from systemd when a service o
 - What had failed before you signed in is in the list, without a notice.
 - *Preferences* turns the notices off.
 
-They are usual desktop notifications, so they need nothing else.
+They are usual desktop notifications, so they need nothing else. With [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), they show there.
 
 ## Who may read the log
 
@@ -111,7 +111,7 @@ systemctl --user status vitro-logs   # is the service running
 Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12, systemd 262.
 
 - The tests make journals with invented lines and compare every filter, in both directions, with what `journalctl` gives. They cover new lines, rotation, files that are cut while they are read, damaged and locked files, and hostile text. They pass in three locales, and with the address and undefined behaviour checks of the compiler.
-- The notices are tested with an imitation of systemd and of the desktop, on buses of their own.
+- The notices are tested with an imitation of systemd and of the desktop, on buses of their own. They were also tried with a real systemd in a virtual machine: a service in a loop of failures, crashes, timeouts, services of the person, and systemd starting itself again.
 - Tested on X11 and on Wayland (KWin), in virtual screens.
 - Not tried: a real graphics card, a screen reader, big-endian or very old journals.
 
