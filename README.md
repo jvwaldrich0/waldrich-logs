@@ -29,7 +29,7 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with
 
 ## When a service fails
 
-A small service of your user, `vitro-logsd`, hears from systemd when a service of the system or of yours fails. It reads no log, asks nothing in between, and doesn't wake up while nothing fails.
+A small service of your user, `vitro-logsd`, hears from systemd when a service of the system or of yours fails. It reads no log and asks nothing in between: it only wakes up, for a moment, when systemd says that something started, stopped or failed.
 
 - **One notice for each service.** While it goes on failing and starting again, there is no other: only after an hour without a failure.
 - Several that fail together are in one notice, and there is at most one a minute.
@@ -60,7 +60,7 @@ Measured in a virtual screen without a graphics card:
 | Search all of it | | 0.8 s (`journalctl -g`: 1.0 s) |
 | Scrolling | | 63 frames a second |
 
-The service takes 2 MB and doesn't wake up once in 20 seconds. Memory is PSS, where what is shared with other programs is divided among them.
+The service takes 2 MB, and doesn't wake up once in 20 seconds in which no service starts or stops. Memory is PSS, where what is shared with other programs is divided among them.
 
 ## Not here
 
