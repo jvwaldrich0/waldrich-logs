@@ -8,6 +8,6 @@ QtObject {
     function upTo(priority) { return ({ 0: qsTr("Only emergencies"), 1: qsTr("Alerts and worse"), 2: qsTr("Critical and worse"), 3: qsTr("Errors and worse"), 4: qsTr("Warnings and worse"), 5: qsTr("Notices and worse"), 6: qsTr("Without debugging") })[priority] ?? qsTr("Every severity"); }
     function tint(priority) { return priority <= 3 ? Theme.danger : priority === 4 ? Theme.warning : priority === 5 ? Theme.accent : "transparent"; }
     function ink(priority) { return priority <= 3 ? Theme.danger : priority === 4 ? Theme.warning : priority === 7 ? Theme.dim : Theme.text; }
-    function unit(name) { return name.replace(/\.service$/, ""); }
+    function unit(name) { return name.replace(/\.service$/, "").replace(/@\*$/, "").replace(/^dbus-:\*-/, "").replace(/\\x2d/g, "-"); }
     function number(n) { return Number(n).toLocaleString(Qt.locale(), "f", 0); }
 }

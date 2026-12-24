@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "text.h"
 
+#include <QRegularExpression>
+
 using namespace Qt::StringLiterals;
 
 QString Text::safe(QStringView text, bool lines)
@@ -40,4 +42,21 @@ QString Text::line(QByteArrayView bytes, qsizetype most)
     text.replace(u'\t', u' ').replace(u'\n', QChar(0x23ce)); // ⏎
     text = safe(text, false);
     return more ? text + QChar(0x2026) : text;
+}
+
+QString Text::family(const QString &unit)
+{
+    static const QRegularExpression instance(u"@(?=[^@]*(?:[0-9a-f]{8}|[0-9]{5}|[0-9][-_][0-9]))[^@]*\\.service$"_s), caller(u"^dbus-:[0-9.]+-([^@]+)@[0-9]+\\.service$"_s);
+    return QString(unit).replace(instance, u"@*.service"_s).replace(caller, u"dbus-:*-\\1@*.service"_s);
+}
+
+QString Text::name(const QString &unit)
+{
+    QString out = family(unit);
+    for (const auto &end : {".service"_L1, "@*"_L1})
+        if (out.endsWith(end))
+            out.chop(end.size());
+    if (out.startsWith("dbus-:*-"_L1))
+        out.remove(0, 8);
+    return out.replace("\\x2d"_L1, "-"_L1);
 }

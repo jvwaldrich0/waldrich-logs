@@ -12,7 +12,7 @@ Item {
         const out = wanted ? [] : [{ where: "any", unit: "", name: qsTr("Everything"), glyph: "terminal" }, { where: "kernel", unit: "", name: qsTr("Kernel"), glyph: "developer-board" }];
         const failed = (app.logs.state.failures ?? []).filter(f => fits(f.unit));
         if (failed.length)
-            out.push({ head: qsTr("Failed") }, ...failed.map(f => ({ where: f.user ? "user" : "system", unit: f.unit, name: Say.unit(f.unit), glyph: f.running ? "sync" : "error", failure: f })));
+            out.push({ head: qsTr("Failed") }, ...failed.map(f => ({ where: f.user ? "user" : "system", unit: f.unit, name: f.name, glyph: f.running ? "sync" : "error", failure: f })));
         for (const [where, head, units] of [["system", qsTr("Services of the system"), survey.system ?? []], ["user", qsTr("Your services"), survey.user ?? []]]) {
             const found = units.filter(fits);
             if (found.length)

@@ -19,7 +19,7 @@ public:
     static QString words(const Failure &failure); // "Ended with code 3"
 
 public Q_SLOTS:
-    Q_SCRIPTABLE QString State() const; // {notices, failures: [{user, unit, description, reason, at, times, old, seen, running}]}
+    Q_SCRIPTABLE QString State() const; // {notices, failures: [{user, unit, name, description, reason, at, times, old, seen, running}]}
     Q_SCRIPTABLE void SetNotices(bool on);
     Q_SCRIPTABLE void Open(bool user, const QString &unit); // the window, at the log of this service
     Q_SCRIPTABLE void Seen(bool user, const QString &unit);

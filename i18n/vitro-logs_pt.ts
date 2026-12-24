@@ -231,9 +231,6 @@
         <translation><numerusform>%n linha gravada em %1</numerusform><numerusform>%n linhas gravadas em %1</numerusform></translation>
     </message>
     <message>
-        <source>Written: %1 lines to %2</source>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="138"/>
         <source>This line isn&apos;t in the log any more.</source>
         <translation>Esta linha não está mais no registro.</translation>
@@ -565,22 +562,22 @@
         <translation>O sistema não pôde dar o que ele precisa.</translation>
     </message>
     <message>
-        <location filename="../src/service.cpp" line="116"/>
+        <location filename="../src/service.cpp" line="115"/>
         <source>%1 failed</source>
         <translation>%1 falhou</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/service.cpp" line="121"/>
+        <location filename="../src/service.cpp" line="120"/>
         <source>%n service(s) failed</source>
         <translation><numerusform>%n serviço falhou</numerusform><numerusform>%n serviços falharam</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/service.cpp" line="126"/>
+        <location filename="../src/service.cpp" line="125"/>
         <source>Open the logs</source>
         <translation>Abrir os registros</translation>
     </message>
     <message>
-        <location filename="../src/service.cpp" line="126"/>
+        <location filename="../src/service.cpp" line="125"/>
         <source>Open its log</source>
         <translation>Abrir o registro</translation>
     </message>

@@ -79,7 +79,7 @@ QString Service::State() const
 {
     QJsonArray failures;
     for (const Notices::Row &row : m_notices.rows())
-        failures.append(QJsonObject{{u"user"_s, row.failure.user}, {u"unit"_s, row.failure.unit}, {u"description"_s, Text::safe(row.failure.description, false)}, {u"reason"_s, words(row.failure)}, {u"at"_s, row.at}, {u"times"_s, row.times}, {u"old"_s, row.old}, {u"seen"_s, row.seen}, {u"running"_s, row.running}});
+        failures.append(QJsonObject{{u"user"_s, row.failure.user}, {u"unit"_s, row.failure.unit}, {u"name"_s, Text::name(row.failure.unit)}, {u"description"_s, Text::safe(row.failure.description, false)}, {u"reason"_s, words(row.failure)}, {u"at"_s, row.at}, {u"times"_s, row.times}, {u"old"_s, row.old}, {u"seen"_s, row.seen}, {u"running"_s, row.running}});
     return QString::fromUtf8(QJsonDocument(QJsonObject{{u"notices"_s, m_settings.value(u"notices"_s, true).toBool()}, {u"failures"_s, failures}}).toJson(QJsonDocument::Compact));
 }
 
@@ -112,12 +112,11 @@ void Service::tell(const QList<Failure> &failures)
     if (!m_settings.value(u"notices"_s, true).toBool())
         return;
     const Failure one = failures.constFirst();
-    const auto name = [](const Failure &failure) { return failure.unit.chopped(8); }; // without .service
-    QString title = tr("%1 failed").arg(name(one)), text = one.description.isEmpty() || one.description == one.unit ? words(one) : (one.description + u". "_s + words(one)).trimmed();
+    QString title = tr("%1 failed").arg(Text::name(one.unit)), text = one.description.isEmpty() || one.description == one.unit ? words(one) : (one.description + u". "_s + words(one)).trimmed();
     if (failures.size() > 1) {
         QStringList names;
         for (const Failure &failure : failures.first(qMin(failures.size(), 5)))
-            names << name(failure);
+            names << Text::name(failure.unit);
         title = tr("%n service(s) failed", "", int(failures.size()));
         text = names.join(u", "_s) + (failures.size() > 5 ? u"…"_s : QString());
     }

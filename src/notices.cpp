@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "notices.h"
+#include "text.h"
 
 using namespace Qt::StringLiterals;
 
@@ -14,7 +15,7 @@ Notices::Notices(Clock clock, QObject *parent)
 Notices::Row *Notices::find(bool user, const QString &unit)
 {
     for (Row &row : m_rows)
-        if (row.failure.user == user && row.failure.unit == unit)
+        if (row.failure.user == user && Text::family(row.failure.unit) == Text::family(unit))
             return &row;
     return nullptr;
 }
@@ -39,7 +40,7 @@ void Notices::failed(const Failure &failure)
     if (m_rows.size() > Most)
         m_rows.removeLast();
 
-    const QString key = (failure.user ? u"u/"_s : u"s/"_s) + failure.unit;
+    const QString key = (failure.user ? u"u/"_s : u"s/"_s) + Text::family(failure.unit);
     const auto before = m_last.constFind(key);
     const bool quiet = before == m_last.cend() || now - *before >= Quiet || now < *before; // or the clock was set back
     m_last.insert(key, now);
@@ -63,7 +64,7 @@ void Notices::check()
 
 void Notices::running(bool user, const QString &unit)
 {
-    if (Row *row = find(user, unit); row && !row->running) {
+    if (Row *row = find(user, unit); row && row->failure.unit == unit && !row->running) {
         row->running = true;
         Q_EMIT changed();
     }

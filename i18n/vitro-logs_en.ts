@@ -27,7 +27,7 @@
 <context>
     <name>Service</name>
     <message numerus="yes">
-        <location filename="../src/service.cpp" line="121"/>
+        <location filename="../src/service.cpp" line="120"/>
         <source>%n service(s) failed</source>
         <translation><numerusform>%n service failed</numerusform><numerusform>%n services failed</numerusform></translation>
     </message>

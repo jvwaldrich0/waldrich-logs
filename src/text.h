@@ -10,4 +10,9 @@ namespace Text
 {
 QString safe(QStringView text, bool lines); // lines: line ends and tabs stay
 QString line(QByteArrayView bytes, qsizetype most); // for a row: one line, cut after that many letters
+
+// Some services get a new name each time: "systemd-coredump@21-3344-0.service", "app-firefox@4f1c….service". They are one
+// for a person: "systemd-coredump@*.service", as journalctl --unit takes it. Any other is its own family.
+QString family(const QString &unit);
+QString name(const QString &unit); // to be read: "systemd-coredump"
 }

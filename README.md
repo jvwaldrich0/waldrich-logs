@@ -17,7 +17,7 @@
 
 Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with any Plasma theme, and follows your colors and accent. The server in the pictures is invented.
 
-- **Every service in a list**, of the system and your own, and the kernel. The ones that failed are at the top.
+- **Every service in a list**, of the system and your own, and the kernel. The ones that failed are at the top. Those that get a new name each time, like `systemd-coredump@…`, are one.
 - **[Told when a service fails](#when-a-service-fails)**: one click opens its log.
 - **Type to search** the messages. Choose the severity, the time and the boot.
 - **Live**: new lines come at the bottom. Scroll up, and what you read stays where it is.
@@ -64,7 +64,7 @@ The service takes 2 MB and doesn't wake up once in 20 seconds. Memory is PSS, wh
 
 ## Not here
 
-Searching with regular expressions, choosing several lines, logs of other computers over the network and namespaces of the journal, units that aren't services in the list (their lines are in *Everything*), the explanations of the systemd catalog, silencing a single service, log files that aren't of systemd, and anything that changes the log. `journalctl`, KSystemLog and GNOME Logs have some of these.
+Searching with regular expressions, choosing several lines, logs of other computers over the network and namespaces of the journal, units that aren't services in the list (their lines are in *Everything*), the explanations of the systemd catalog, silencing a single service, following the next one of a service that gets a new name each time (`F5` brings it), log files that aren't of systemd, and anything that changes the log. `journalctl`, KSystemLog and GNOME Logs have some of these.
 
 ## Install
 

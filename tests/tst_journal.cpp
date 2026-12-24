@@ -174,6 +174,51 @@ private Q_SLOTS:
         QCOMPARE(backwards(up.take()) + down.take(), cursors(folder, {}));
     }
 
+    // Services with a new name each time are one, as in "journalctl --unit 'name@*'"
+    void families()
+    {
+        const QHash<QString, QStringList> names{
+            {u"systemd-coredump@*.service"_s, {u"systemd-coredump@21-3344-0.service"_s, u"systemd-coredump@22-3399-0.service"_s, u"systemd-coredump@3-102_104-0.service"_s}},
+            {u"app-org.kde.dolphin@*.service"_s, {u"app-org.kde.dolphin@4f1c22ab9dd04e6c8e3a.service"_s, u"app-org.kde.dolphin@autostart.service"_s}},
+            {u"dbus-:*-org.example.ink@*.service"_s, {u"dbus-:1.23-org.example.ink@0.service"_s, u"dbus-:1.7-org.example.ink@3.service"_s}},
+        };
+        const QString folder = at(u"families"_s);
+        QDir().mkpath(folder);
+        {
+            Sample sample(folder + u"/system.journal"_s);
+            for (int i = 0; i < 40; ++i)
+                for (const QStringList &all : names)
+                    for (const QString &name : all) {
+                        const QByteArray unit = name.toUtf8(), me = QByteArray::number(getuid());
+                        sample.add(Then + sample.count() * 1000, {{"MESSAGE", "of the system"}, {"_SYSTEMD_UNIT", unit}});
+                        sample.add(Then + sample.count() * 1000, {{"MESSAGE", "of the person"}, {"_SYSTEMD_USER_UNIT", unit}, {"_UID", me}});
+                        sample.add(Then + sample.count() * 1000, {{"MESSAGE", "Started."}, {"UNIT", unit}, {"_SYSTEMD_CGROUP", "/init.scope"}});
+                    }
+            sample.add(Then + sample.count() * 1000, {{"MESSAGE", "another one of systemd"}, {"UNIT", "getty@tty1.service"}, {"_SYSTEMD_CGROUP", "/init.scope"}});
+        }
+        for (auto it = names.cbegin(); it != names.cend(); ++it) {
+            QCOMPARE(Text::family(it.value()[0]), it.key());
+            for (const Filter::Where where : {Filter::System, Filter::User}) {
+                const QByteArrayList wanted = cursors(folder, {where == Filter::User ? u"--user-unit"_s : u"-u"_s, it.key()});
+                QCOMPARE(wanted.size(), it.value().size() * (where == Filter::User ? 40 : 80));
+                Reading up(Reel::Up, folder);
+                up.start({.where = where, .unit = it.key()}, {});
+                QCOMPARE(up.take(), backwards(wanted));
+            }
+        }
+        // of a family that isn't there: nothing, and not what systemd says of others
+        Reading none(Reel::Up, folder);
+        none.start({.where = Filter::System, .unit = u"nobody@*.service"_s}, {});
+        QVERIFY(none.take().isEmpty());
+        const Survey survey = Survey::make(folder);
+        QCOMPARE(survey.system, (QStringList{u"app-org.kde.dolphin@*.service"_s, u"app-org.kde.dolphin@autostart.service"_s, u"dbus-:*-org.example.ink@*.service"_s, u"getty@tty1.service"_s, u"systemd-coredump@*.service"_s}));
+        // the others are what they are
+        for (const auto &unit : {u"user@1001.service"_s, u"getty@tty1.service"_s, u"cron@daily.service"_s, u"php8.4-fpm.service"_s, u"a-20261224.service"_s, u"backup@2026-weekly.service"_s})
+            QCOMPARE(Text::family(unit), unit);
+        QCOMPARE(Text::name(u"app-org.gimp\\x2d3@4f1c22ab9dd04e6c8e3a.service"_s), u"app-org.gimp-3"_s);
+        QCOMPARE(Text::name(names.constBegin().key()).contains(u'*'), false);
+    }
+
     void whatThereIs()
     {
         const QString folder = at(u"many"_s);

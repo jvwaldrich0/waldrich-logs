@@ -8,7 +8,7 @@
 #include <functional>
 
 // Remembers what failed, and decides when it is worth a notice:
-//  - the first failure of a service makes one. While it goes on failing there is no other, until it was quiet for an hour;
+//  - the first failure of a service (or of its family, see Text::family) makes one. While it goes on failing there is no other, until it was quiet for an hour;
 //  - what fails together is told together, and there is at most one notice in a minute.
 class Notices : public QObject
 {

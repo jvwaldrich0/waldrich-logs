@@ -3,14 +3,16 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QSet>
 #include <QString>
+#include <atomic>
 #include <systemd/sd-journal.h>
 
 // Which lines are wanted. The same choices of journalctl find the same lines.
 struct Filter {
     enum Where { Any, System, User, Kernel };
     Where where = Any; // System and User: of the service in unit
-    QString unit;
+    QString unit; // or a family of them, see Text::family
     int priority = 7; // this one and worse
     QString boot; // its id
     qint64 since = 0, until = 0; // microseconds since 1970, 0: without limit
@@ -57,6 +59,7 @@ public:
     void apply(const Filter &filter); // without the time and the text. A place has to be looked for after it
     qint64 at() const;
     QByteArray cursor() const;
+    QSet<QByteArray> unique(const char *field, const std::atomic<bool> *stop = nullptr) const; // all that is written in it
     QByteArrayView data(const char *field) const; // until the next call
     Line line() const;
     QList<Field> fields(qsizetype most) const; // each value up to that many bytes

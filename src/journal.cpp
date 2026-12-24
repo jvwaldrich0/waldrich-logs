@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <csignal>
 #include <cstring>
+#include <fnmatch.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -80,6 +81,14 @@ void Journal::apply(const Filter &filter)
     const auto either = [this] { sd_journal_add_disjunction(m_journal); };
     const auto also = [this] { sd_journal_add_conjunction(m_journal); };
     const QByteArray unit = filter.unit.toUtf8(), me = "_UID=" + QByteArray::number(getuid());
+    const auto units = [&](const char *field) { // or all of its family
+        match(QByteArray(field) + '=' + unit);
+        if (!unit.contains('*'))
+            return;
+        for (const QByteArray &name : unique(field))
+            if (fnmatch(unit.constData(), name.constData(), FNM_NOESCAPE) == 0)
+                match(QByteArray(field) + '=' + name);
+    };
     // the groups are those of journalctl --unit and --user-unit (its debug log prints them)
     switch (filter.where) {
     case Filter::Any:
@@ -89,30 +98,30 @@ void Journal::apply(const Filter &filter)
         also();
         break;
     case Filter::System:
-        match("_SYSTEMD_UNIT=" + unit);
+        units("_SYSTEMD_UNIT");
         either();
         match("_SYSTEMD_CGROUP=/init.scope");
-        match("UNIT=" + unit);
+        units("UNIT");
         either();
         match("_UID=0");
-        match("OBJECT_SYSTEMD_UNIT=" + unit);
+        units("OBJECT_SYSTEMD_UNIT");
         either();
         match("MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1"); // a crash
-        match("COREDUMP_UNIT=" + unit);
+        units("COREDUMP_UNIT");
         also();
         break;
     case Filter::User:
-        match("_SYSTEMD_USER_UNIT=" + unit);
+        units("_SYSTEMD_USER_UNIT");
         match(me);
         either();
-        match("USER_UNIT=" + unit);
+        units("USER_UNIT");
         match(me);
         either();
-        match("OBJECT_SYSTEMD_USER_UNIT=" + unit);
+        units("OBJECT_SYSTEMD_USER_UNIT");
         match(me);
         match("_UID=0");
         either();
-        match("COREDUMP_USER_UNIT=" + unit);
+        units("COREDUMP_USER_UNIT");
         match(me);
         match("_UID=0");
         also();
@@ -123,6 +132,20 @@ void Journal::apply(const Filter &filter)
     if (filter.priority < 7)
         for (int i = 0; i <= filter.priority; ++i)
             match("PRIORITY=" + QByteArray::number(i));
+}
+
+QSet<QByteArray> Journal::unique(const char *field, const std::atomic<bool> *stop) const
+{
+    QSet<QByteArray> out;
+    const void *data;
+    size_t size;
+    if (sd_journal_query_unique(m_journal, field) < 0)
+        return out;
+    const qsizetype name = qsizetype(strlen(field)) + 1;
+    while (!(stop && *stop) && sd_journal_enumerate_available_unique(m_journal, &data, &size) > 0)
+        if (qsizetype(size) > name)
+            out.insert(QByteArray(static_cast<const char *>(data) + name, qsizetype(size) - name));
+    return out;
 }
 
 qint64 Journal::at() const

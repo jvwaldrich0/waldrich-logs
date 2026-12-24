@@ -181,6 +181,17 @@ private Q_SLOTS:
         QCOMPARE(told.size(), 1);
         QCOMPARE(notices.rows().size(), 1);
         QCOMPARE(notices.rows()[0].times, 8640);
+        // of a new name each time: for a person it is the same one
+        for (int i = 0; i < 500; ++i) {
+            fail(qPrintable(u"systemd-coredump@%1-%2-0.service"_s.arg(i).arg(i * 7)));
+            notices.check();
+            now += 1000;
+        }
+        QCOMPARE(told.size(), 2);
+        QCOMPARE(notices.rows().size(), 2);
+        QCOMPARE(notices.rows()[0].times, 500);
+        QCOMPARE(notices.rows()[0].failure.unit, u"systemd-coredump@499-3493-0.service"_s); // the last one, to open its log
+        told.removeLast();
         // quiet for an hour, then once more
         now += Notices::Quiet;
         fail("loop.service");

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "survey.h"
+#include "text.h"
 
 #include <QDir>
 #include <QFile>
@@ -57,19 +58,7 @@ Survey Survey::make(const QString &folder, const std::atomic<bool> *stop)
     sd_journal *j = journal.get();
     if (!j)
         return out;
-    const auto unique = [&](const char *field) {
-        QSet<QByteArray> found;
-        const void *data;
-        size_t size;
-        if (sd_journal_query_unique(j, field) < 0)
-            return found;
-        const qsizetype name = qsizetype(strlen(field)) + 1;
-        while (!(stop && *stop) && sd_journal_enumerate_available_unique(j, &data, &size) > 0)
-            if (qsizetype(size) > name)
-                found.insert(QByteArray(static_cast<const char *>(data) + name, qsizetype(size) - name));
-        return found;
-    };
-    const QSet<QByteArray> boots = unique("_BOOT_ID");
+    const QSet<QByteArray> boots = journal.unique("_BOOT_ID", stop);
     for (const QByteArray &id : boots) {
         if (stop && *stop)
             return out;
@@ -88,10 +77,10 @@ Survey Survey::make(const QString &folder, const std::atomic<bool> *stop)
     const auto services = [&](std::initializer_list<const char *> fields) {
         QSet<QString> all;
         for (const char *field : fields) {
-            const QSet<QByteArray> names = unique(field);
+            const QSet<QByteArray> names = journal.unique(field, stop);
             for (const QByteArray &name : names)
                 if (name.endsWith(".service") && Journal::isUnit(name)) // UNIT can be written by anybody
-                    all.insert(QString::fromLatin1(name));
+                    all.insert(Text::family(QString::fromLatin1(name)));
         }
         QStringList list(all.cbegin(), all.cend());
         list.sort(Qt::CaseInsensitive);
