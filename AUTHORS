@@ -1,0 +1,7 @@
+Joao V. Waldrich <contact@waldrich.lu>
+
+The look and the window come from the other Vitro apps, by the same author.
+Glyphs from Material Symbols, by Google (Apache-2.0, see LICENSES/material-symbols.txt)
+Used as libraries: Qt (LGPL-3.0), KWindowSystem (KDE, LGPL-2.1-or-later) and libsystemd (LGPL-2.1-or-later).
+
+What it shows for a service follows what journalctl (systemd) shows for it. What it does was compared with the documentation of KSystemLog (KDE) and GNOME Logs. No code of theirs is here.
