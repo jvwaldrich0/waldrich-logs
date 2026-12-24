@@ -261,7 +261,7 @@ Window {
                 width: parent.width - 80
                 spacing: 8
                 Text { width: Math.min(implicitWidth, inside.width); height: Math.max(implicitHeight, 24); verticalAlignment: Text.AlignVCenter; wrapMode: Text.Wrap; lineHeight: 1.12; text: bar.last.text; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 12 }
-                Repeater { model: bar.last.actions ?? []; PillButton { required property var modelData; implicitHeight: 24; text: modelData.name; onClicked: modelData.act() } }
+                Repeater { model: bar.last.actions ?? []; PillButton { required property var modelData; opacity: 1; implicitHeight: 24; text: modelData.name; onClicked: modelData.act() } }
             }
             GlyphButton { visible: !!bar.last.close; anchors { right: parent.right; rightMargin: 6 } y: 5; glyph: "close"; label: qsTr("I saw it"); onClicked: window.hushed = [...window.hushed, bar.last.key] }
         }

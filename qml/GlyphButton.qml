@@ -11,7 +11,6 @@ Item {
     property color tint: Theme.dim
     property real size: 17
     signal clicked
-    opacity: enabled ? 1 : 0.35
     implicitWidth: 28
     implicitHeight: 28
     Accessible.role: Accessible.Button

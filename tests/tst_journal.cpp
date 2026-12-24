@@ -22,10 +22,10 @@ using namespace Qt::StringLiterals;
 
 static constexpr qint64 Then = 1'766'500'000'000'000; // December 2025
 
-static QByteArray journalctl(const QString &folder, const QStringList &arguments)
+static QByteArray journalctl(const QString &folder, const QStringList &arguments) // or of one file
 {
     QProcess p;
-    p.start(u"journalctl"_s, QStringList{u"-D"_s, folder, u"--no-pager"_s, u"-q"_s} + arguments);
+    p.start(u"journalctl"_s, QStringList{folder.endsWith(".journal"_L1) ? u"--file"_s : u"-D"_s, folder, u"--no-pager"_s, u"-q"_s} + arguments);
     p.waitForFinished(60000);
     return p.readAllStandardOutput();
 }
@@ -102,7 +102,7 @@ private Q_SLOTS:
             QVERIFY(sample.good());
             sample.many(60000, Then);
         }
-        QVERIFY2(QDir(at(u"many"_s)).entryList(QDir::Files).size() > 1, "systemd-journal-remote is needed, and the journal has to have rotated");
+        QVERIFY2(QDir(at(u"many"_s)).entryList(QDir::Files).size() > 3, "systemd-journal-remote is needed, one that knows --max-file-size");
     }
 
     // ---- The same choices, the same lines
@@ -352,12 +352,23 @@ private Q_SLOTS:
     {
         const QString folder = copy(u"damaged"_s);
         const QStringList names = QDir(folder).entryList({u"system@*.journal"_s}, QDir::Files);
-        QVERIFY(QFile::resize(folder + u'/' + names[0], 1'000'000)); // cut short
+        const auto lines = [&](const QString &name) { return cursors(folder + u'/' + name, {}).size(); };
+        const auto cut = [&](const QString &name, qint64 size) { return QFile::resize(folder + u'/' + name, size); };
+        QCOMPARE(Survey::look(folder).damaged, 0);
+        const qsizetype before = lines(names[0]);
+        QVERIFY(cut(names[0], QFileInfo(folder + u'/' + names[0]).size() - 4096)); // only of the room that wasn't used
+        QCOMPARE(lines(names[0]), before);
+        QCOMPARE(Survey::look(folder).damaged, 0);
+        QVERIFY(cut(names[0], 1'000'000)); // libsystemd still opens it, with a part of the lines
+        QVERIFY(lines(names[0]) > 0 && lines(names[0]) < before);
+        QCOMPARE(Survey::look(folder).damaged, 1);
+        QVERIFY(cut(names[1], 100'000)); // it doesn't open this one
+        QCOMPARE(lines(names[1]), 0);
         QFile garbage(folder + u"/garbage.journal"_s);
         QVERIFY(garbage.open(QFile::WriteOnly));
         garbage.write(QByteArray("not a journal at all ").repeated(1000));
         garbage.close();
-        QCOMPARE(Survey::look(folder).damaged, 2);
+        QCOMPARE(Survey::look(folder).damaged, 3);
         const QByteArrayList wanted = cursors(folder, {});
         QVERIFY(wanted.size() > 1000 && wanted.size() < 60000);
         Reading down(Reel::Down, folder);

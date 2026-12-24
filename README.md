@@ -42,7 +42,7 @@ They are usual desktop notifications, so they need nothing else. With [Dynamic I
 
 Members of the groups `systemd-journal`, `wheel` or `adm` can usually read the log of the system. When you can't, the app says that what you see isn't all of it, and how an administrator can change that. It doesn't ask for a password and doesn't run as root.
 
-It also says when files of the log are damaged, and shows what can still be read.
+It also says when files of the log were cut short or can't be opened, and shows what can still be read.
 
 ## Text that nobody checked
 
@@ -115,7 +115,7 @@ Early, and developed on one machine: Arch Linux, Plasma 6.7, Qt 6.12, systemd 26
 - Tested on X11 and on Wayland (KWin), in virtual screens.
 - Not tried: a real graphics card, a screen reader, big-endian or very old journals.
 
-The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_journal tst_lines tst_watch tst_window && ctest --test-dir build`. They need `systemd-journal-remote`, which is part of systemd on Arch Linux, show nothing, and don't read the log of the computer.
+The interface is in English, Portuguese and Spanish; the languages are in `i18n/`. To run the tests: `cmake --build build --target tst_journal tst_lines tst_watch tst_window && ctest --test-dir build`. They need `systemd-journal-remote`, which is part of systemd on Arch Linux, in a version with `--max-file-size`, show nothing, and don't read the log of the computer.
 
 ## License
 

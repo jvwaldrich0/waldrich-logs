@@ -7,7 +7,8 @@
 
 Sample::Sample(const QString &file)
 {
-    m_pipe = popen(("SYSTEMD_LOG_LEVEL=err exec /usr/lib/systemd/systemd-journal-remote --output='" + file.toUtf8() + "' - >/dev/null 2>&1").constData(), "w");
+    // The size when it rotates is said here: otherwise it comes from the size of the disk
+    m_pipe = popen(("SYSTEMD_LOG_LEVEL=err exec /usr/lib/systemd/systemd-journal-remote --max-file-size=8M --max-use=4G --keep-free=1 --max-files=1000 --output='" + file.toUtf8() + "' - >/dev/null 2>&1").constData(), "w");
 }
 
 Sample::~Sample()

@@ -5,10 +5,29 @@
 #include <QDir>
 #include <QFile>
 #include <QSet>
+#include <QtEndian>
 #include <algorithm>
 #include <unistd.h>
 
 using namespace Qt::StringLiterals;
+
+// A file that ends before its last object lost lines. libsystemd opens it all the same, and shows only the rest.
+// The places are those of https://systemd.io/JOURNAL_FILE_FORMAT
+static bool cut(const QString &path)
+{
+    QFile file(path);
+    const auto number = [&file](qint64 at) {
+        quint64 raw = 0;
+        return file.seek(at) && file.read(reinterpret_cast<char *>(&raw), sizeof raw) == sizeof raw ? qFromLittleEndian(raw) : 0;
+    };
+    if (!file.open(QFile::ReadOnly | QFile::Unbuffered))
+        return false;
+    const quint64 last = number(136); // tail_object_offset, 0 in a file without lines
+    if (!last)
+        return false;
+    const quint64 size = last < quint64(file.size()) ? number(qint64(last) + 8) : 0;
+    return !size || size > quint64(file.size()) - last;
+}
 
 Files Survey::look(const QString &folder)
 {
@@ -43,7 +62,7 @@ Files Survey::look(const QString &folder)
             sd_journal *journal = nullptr;
             const int got = sd_journal_open_files(&journal, paths, 0);
             sd_journal_close(journal);
-            if (got < 0 && got != -ENOENT && access(path.constData(), F_OK) == 0)
+            if ((got < 0 ? got != -ENOENT : cut(dir.filePath(name))) && access(path.constData(), F_OK) == 0)
                 ++out.damaged;
         }
     }
