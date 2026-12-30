@@ -1,12 +1,12 @@
 [Unit]
-Description=Vitro Logs: says when a service fails
+Description=Waldrich Logs: says when a service fails
 # whatever ends it, it comes back
 StartLimitIntervalSec=0
 
 [Service]
 Type=dbus
 BusName=@APP_ID@
-ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/vitro-logsd
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-logsd
 Restart=always
 RestartSec=1
 NoNewPrivileges=yes

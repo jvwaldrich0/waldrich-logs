@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// vitro-logs-rig [failed services]: systemd and the desktop, imitated on private buses, to try the window and the service by hand.
+// waldrich-logs-rig [failed services]: systemd and the desktop, imitated on private buses, to try the window and the service by hand.
 // Says what the desktop is asked to show, and does what it reads: "fail UNIT", "start UNIT", "click NUMBER ACTION".
 #include "desk.h"
 

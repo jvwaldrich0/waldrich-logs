@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// vitro-logs-sample FILE many N | story | live SECONDS: a journal with invented lines
+// waldrich-logs-sample FILE many N | story | live SECONDS: a journal with invented lines
 #include "sample.h"
 
 #include <QDateTime>

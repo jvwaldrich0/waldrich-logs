@@ -2,7 +2,7 @@
 
 <img src="data/icon.svg" alt="" width="96">
 
-# Vitro Logs
+# Waldrich Logs
 
 **What your computer and its services say, and what went wrong. For KDE Plasma 6, in dark and light glass.**
 
@@ -29,7 +29,7 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro). It works with
 
 ## When a service fails
 
-A small service of your user, `vitro-logsd`, hears from systemd when a service of the system or of yours fails. It reads no log and asks nothing in between: it only wakes up, for a moment, when systemd says that something started, stopped or failed.
+A small service of your user, `waldrich-logsd`, hears from systemd when a service of the system or of yours fails. It reads no log and asks nothing in between: it only wakes up, for a moment, when systemd says that something started, stopped or failed.
 
 - **One notice for each service.** While it goes on failing and starting again, there is no other: only after an hour without a failure.
 - Several that fail together are in one notice, and there is at most one a minute.
@@ -72,18 +72,18 @@ You need systemd, Qt 6.9 or later, KWindowSystem 6, CMake and a C++20 compiler. 
 
 ```sh
 sudo pacman -S --needed base-devel git cmake qt6-declarative qt6-svg qt6-tools kwindowsystem
-git clone https://github.com/jvwaldrich0/vitro-logs
-cd vitro-logs
+git clone https://github.com/jvwaldrich0/waldrich-logs
+cd waldrich-logs
 ./install.sh
 ```
 
 It installs for your user only, in `~/.local`, and starts the service. It doesn't become the default app for anything. `./install.sh --remove` takes it out.
 
 ```sh
-vitro-logs --unit nginx              # the log of a service
-vitro-logs --user-unit photo-sync    # of one of yours
-vitro-logs -D /mnt/var/log/journal   # the journal in another folder
-systemctl --user status vitro-logs   # is the service running
+waldrich-logs --unit nginx              # the log of a service
+waldrich-logs --user-unit photo-sync    # of one of yours
+waldrich-logs -D /mnt/var/log/journal   # the journal in another folder
+systemctl --user status waldrich-logs   # is the service running
 ```
 
 ## Keyboard

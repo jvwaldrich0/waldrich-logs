@@ -10,7 +10,7 @@
 class Service : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroLogs")
+    Q_CLASSINFO("D-Bus Interface", "lu.waldrich.Logs")
 
 public:
     explicit Service(QObject *parent = nullptr);
