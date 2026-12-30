@@ -36,7 +36,7 @@ A small service of your user, `waldrich-logsd`, hears from systemd when a servic
 - What had failed before you signed in is in the list, without a notice.
 - *Preferences* turns the notices off.
 
-They are usual desktop notifications, so they need nothing else. With [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island), they show there.
+They are usual desktop notifications, so they need nothing else. With [Waldrich Island](https://github.com/jvwaldrich0/waldrich-island), they show there.
 
 ## Who may read the log
 

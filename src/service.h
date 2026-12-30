@@ -6,7 +6,7 @@
 #include <QDBusContext>
 #include <QSettings>
 
-// What the window and Dynamic Island see of it, and the notices of the desktop.
+// What the window and Waldrich Island see of it, and the notices of the desktop.
 class Service : public QObject
 {
     Q_OBJECT
