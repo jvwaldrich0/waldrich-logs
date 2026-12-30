@@ -21,7 +21,7 @@ const QString Bell = u"org.freedesktop.Notifications"_s, BellPath = u"/org/freed
 Service::Service(QObject *parent)
     : QObject(parent)
     , m_notices([] { return QDateTime::currentMSecsSinceEpoch(); })
-    , m_settings(QSettings::defaultFormat(), QSettings::UserScope, u"vitro-logs"_s, u"vitro-logsd"_s)
+    , m_settings(QSettings::defaultFormat(), QSettings::UserScope, u"waldrich-logs"_s, u"waldrich-logsd"_s)
 {
     m_later.setSingleShot(true);
     m_later.setInterval(500);
@@ -121,9 +121,9 @@ void Service::tell(const QList<Failure> &failures)
         text = names.join(u", "_s) + (failures.size() > 5 ? u"…"_s : QString());
     }
     auto call = QDBusMessage::createMethodCall(Bell, BellPath, Bell, u"Notify"_s);
-    const QVariantMap hints{{u"desktop-entry"_s, QStringLiteral(APP_ID)}, {u"urgency"_s, QVariant::fromValue(uchar(1))}, {u"category"_s, u"x-vitro.logs"_s}};
+    const QVariantMap hints{{u"desktop-entry"_s, QStringLiteral(APP_ID)}, {u"urgency"_s, QVariant::fromValue(uchar(1))}, {u"category"_s, u"x-waldrich.logs"_s}};
     const QString open = failures.size() > 1 ? tr("Open the logs") : tr("Open its log");
-    call << u"Vitro Logs"_s << 0u << QStringLiteral(APP_ID) << Text::safe(title, false) << Text::safe(text, false).toHtmlEscaped() << QStringList{u"default"_s, open, u"open"_s, open} << hints << -1;
+    call << u"Logs"_s << 0u << QStringLiteral(APP_ID) << Text::safe(title, false) << Text::safe(text, false).toHtmlEscaped() << QStringList{u"default"_s, open, u"open"_s, open} << hints << -1;
     auto *watch = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call, 10000), this);
     connect(watch, &QDBusPendingCallWatcher::finished, this, [=, this] {
         const QDBusPendingReply<uint> reply = *watch;

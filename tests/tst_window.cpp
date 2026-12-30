@@ -36,7 +36,7 @@ struct Open { // the window of a journal
     {
         logs.choose({});
         engine.setInitialProperties({{u"logs"_s, QVariant::fromValue(&logs)}});
-        engine.loadFromModule("VitroLogs", "Main");
+        engine.loadFromModule("WaldrichLogs", "Main");
         window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
         if (!window)
             return;

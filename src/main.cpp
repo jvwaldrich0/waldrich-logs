@@ -19,7 +19,7 @@ using namespace Qt::StringLiterals;
 class Door : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroLogs.Window")
+    Q_CLASSINFO("D-Bus Interface", "lu.waldrich.Logs.Window")
 
 public:
     using QObject::QObject;
@@ -34,21 +34,21 @@ Q_SIGNALS:
 int main(int argc, char *argv[])
 {
     if (geteuid() == 0) {
-        fputs("Vitro Logs doesn't run as root: it doesn't need to.\n", stderr);
+        fputs("Waldrich Logs doesn't run as root: it doesn't need to.\n", stderr);
         return 1;
     }
     QApplication app(argc, argv); // the file dialog of KDE is only for programs with widgets
-    app.setOrganizationName(u"vitro-logs"_s);
-    app.setApplicationName(u"vitro-logs"_s);
+    app.setOrganizationName(u"waldrich-logs"_s);
+    app.setApplicationName(u"waldrich-logs"_s);
     app.setApplicationVersion(QStringLiteral(APP_VERSION));
     app.setDesktopFileName(QStringLiteral(APP_ID));
-    app.setApplicationDisplayName(u"Vitro Logs"_s);
+    app.setApplicationDisplayName(u"Logs"_s);
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral(APP_ID), QIcon(u":/icon.svg"_s)));
 
     QTranslator plurals, translator;
-    if (plurals.load(u":/i18n/vitro-logs_en.qm"_s)) // "1 line", "2 lines"
+    if (plurals.load(u":/i18n/waldrich-logs_en.qm"_s)) // "1 line", "2 lines"
         app.installTranslator(&plurals);
-    if (translator.load(QLocale(), u"vitro-logs"_s, u"_"_s, u":/i18n"_s))
+    if (translator.load(QLocale(), u"waldrich-logs"_s, u"_"_s, u":/i18n"_s))
         app.installTranslator(&translator);
 
     QCommandLineParser parser;
@@ -85,7 +85,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.setInitialProperties({{u"logs"_s, QVariant::fromValue(&logs)}});
-    engine.loadFromModule("VitroLogs", "Main");
+    engine.loadFromModule("WaldrichLogs", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
     QObject::connect(&door, &Door::asked, &app, [&](bool user, const QString &unit) { QMetaObject::invokeMethod(engine.rootObjects().constFirst(), "come", QVariant(user), QVariant(unit)); });

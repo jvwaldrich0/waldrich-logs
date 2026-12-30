@@ -1,18 +1,18 @@
 [Desktop Entry]
 Type=Application
-Name=Vitro Logs
-Name[es]=Vitro Logs
-Name[pt]=Vitro Logs
+Name=Logs
+Name[es]=Logs
+Name[pt]=Logs
 GenericName=Log viewer
 GenericName[es]=Visor de registros
 GenericName[pt]=Visualizador de logs
 Comment=What the system and its services wrote, live and since the first start
 Comment[es]=Lo que escribieron el sistema y sus servicios, en vivo y desde el primer arranque
 Comment[pt]=O que o sistema e os serviços registraram, ao vivo e desde a primeira inicialização
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-logs
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-logs
 Icon=@APP_ID@
 Terminal=false
 StartupNotify=true
-StartupWMClass=vitro-logs
+StartupWMClass=waldrich-logs
 Categories=Qt;KDE;System;Monitor;
-Keywords=log;logs;journal;journalctl;systemd;service;error;boot;kernel;vitro;registro;registros;serviço;serviços;erro;inicialização;servicio;servicios;arranque;
+Keywords=log;logs;journal;journalctl;systemd;service;error;boot;kernel;waldrich;registro;registros;serviço;serviços;erro;inicialização;servicio;servicios;arranque;

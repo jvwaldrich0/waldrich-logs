@@ -17,7 +17,7 @@ using namespace Qt::StringLiterals;
 class Window : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroLogs.Window")
+    Q_CLASSINFO("D-Bus Interface", "lu.waldrich.Logs.Window")
 
 public:
     QStringList shown;

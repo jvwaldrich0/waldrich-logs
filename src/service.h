@@ -6,11 +6,11 @@
 #include <QDBusContext>
 #include <QSettings>
 
-// What the window and Dynamic Island see of it, and the notices of the desktop.
+// What the window and Waldrich Island see of it, and the notices of the desktop.
 class Service : public QObject
 {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroLogs")
+    Q_CLASSINFO("D-Bus Interface", "lu.waldrich.Logs")
 
 public:
     explicit Service(QObject *parent = nullptr);

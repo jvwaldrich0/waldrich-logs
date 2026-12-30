@@ -33,7 +33,7 @@ Window {
 
     flags: Qt.Window | Qt.FramelessWindowHint
     color: "transparent"
-    title: scopeName + " — Vitro Logs"
+    title: scopeName + " — Logs"
     width: 1100
     height: 720
     minimumWidth: 340
