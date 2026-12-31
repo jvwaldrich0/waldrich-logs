@@ -14,10 +14,10 @@ Column {
     opacity: shown ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.slow } }
     anchors.horizontalCenter: parent.horizontalCenter
-    y: Math.max(170, parent.height * 0.5 - 40)
-    width: Math.min(320, parent.width - 30)
+    y: Math.max(Theme.px(170), parent.height * 0.5 - 40)
+    width: Math.min(Theme.px(320), parent.width - 30)
     spacing: 12
-    Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: 42; name: empty.glyph; color: Theme.faint }
-    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: empty.text; color: Theme.dim; font.pixelSize: 13 }
+    Glyph { anchors.horizontalCenter: parent.horizontalCenter; size: Theme.px(42); name: empty.glyph; color: Theme.faint }
+    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: empty.text; color: Theme.dim; font.pixelSize: Theme.px(13) }
     PillButton { visible: empty.action !== ""; anchors.horizontalCenter: parent.horizontalCenter; primary: true; glyph: "add"; text: empty.action; onClicked: empty.act() }
 }

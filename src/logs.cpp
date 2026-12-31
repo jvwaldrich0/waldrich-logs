@@ -12,8 +12,6 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSettings>
-#include <QStandardPaths>
 #include <QtConcurrentRun>
 
 using namespace Qt::StringLiterals;
@@ -71,11 +69,6 @@ Logs::~Logs()
     m_stop = m_end = true;
     m_look.waitForFinished();
     QThreadPool::globalInstance()->waitForDone();
-}
-
-qreal Logs::pace() const
-{
-    return qBound(0.0, QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/kdeglobals"_s, QSettings::IniFormat).value(u"KDE/AnimationDurationFactor"_s, 1.0).toDouble(), 4.0);
 }
 
 // ---- What is shown

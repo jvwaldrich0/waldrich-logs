@@ -11,7 +11,7 @@ Sheet {
     subtitle: "Logs " + Qt.application.version
     onAccepted: open = false
     onDismissed: app.rest()
-    component Words: Text { width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.12; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 12 }
+    component Words: Text { width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.12; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: Theme.px(12) }
     Rectangle {
         width: parent.width
         height: inside.height + 24
@@ -26,12 +26,12 @@ Sheet {
             spacing: 8
             Item {
                 width: parent.width
-                height: 24
-                Text { anchors { left: parent.left; right: notices.left; rightMargin: 8; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: qsTr("Tell me when a service fails"); color: Theme.text; font.pixelSize: 13 }
+                height: Theme.px(24)
+                Text { anchors { left: parent.left; right: notices.left; rightMargin: 8; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: qsTr("Tell me when a service fails"); color: Theme.text; font.pixelSize: Theme.px(13) }
                 Toggle { id: notices; enabled: sheet.there; anchors { right: parent.right; verticalCenter: parent.verticalCenter } label: qsTr("Tell me when a service fails"); on: sheet.app.logs.state.notices === true; onToggled: on => sheet.app.logs.tell("SetNotices", [on]) }
             }
             Words { text: sheet.there ? qsTr("One notice for each service, and no other while it goes on failing: only after an hour without a failure. What had failed before you signed in is only in the list of services.") : qsTr("The service of Waldrich Logs isn't running, so nobody is watching for failures.") }
-            PillButton { visible: (sheet.app.logs.state.failures ?? []).length > 0; implicitHeight: 28; glyph: "delete"; text: qsTr("Clear the list of failures"); onClicked: sheet.app.logs.tell("Forget") }
+            PillButton { visible: (sheet.app.logs.state.failures ?? []).length > 0; implicitHeight: Theme.px(28); glyph: "delete"; text: qsTr("Clear the list of failures"); onClicked: sheet.app.logs.tell("Forget") }
         }
     }
     Words { text: qsTr("Waldrich Logs only reads. How long the system keeps its log is a setting of systemd (journald.conf).") }

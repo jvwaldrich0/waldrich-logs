@@ -51,10 +51,10 @@ Item {
         anchors { right: parent.left; rightMargin: 8 }
         y: Math.max(0, Math.min(bar.height - height, thumb.y + thumb.height / 2 - height / 2))
         width: words.implicitWidth + 24
-        height: 30
-        radius: 15
+        height: Theme.px(30)
+        radius: height / 2
         color: Theme.dark ? "#0b0b0d" : "#2c2c30"
         border.color: Qt.rgba(1, 1, 1, 0.12)
-        Text { id: words; anchors.centerIn: parent; text: bar.logs.moment(bar.lines.from + area.to * bar.span); color: "#f5f5f7"; font.pixelSize: 12; font.features: ({ "tnum": 1 }) }
+        Text { id: words; anchors.centerIn: parent; text: bar.logs.moment(bar.lines.from + area.to * bar.span); color: "#f5f5f7"; font.pixelSize: Theme.px(12); font.features: ({ "tnum": 1 }) }
     }
 }

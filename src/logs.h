@@ -17,7 +17,6 @@ class Logs : public QObject
     QML_ANONYMOUS
     Q_PROPERTY(Lines *lines READ lines CONSTANT)
     Q_PROPERTY(QString folder READ folder CONSTANT) // of another journal than the one of this computer
-    Q_PROPERTY(qreal pace READ pace CONSTANT)
     Q_PROPERTY(QVariantMap filter READ filter NOTIFY filterChanged) // {where, unit, priority, boot, since, until, text}, times in milliseconds
     Q_PROPERTY(QVariantMap survey READ survey NOTIFY surveyChanged) // {boots: [{id, from, to}], system, user, all, locked, damaged, private}
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged) // of the service, empty without it
@@ -29,7 +28,6 @@ public:
 
     Lines *lines() { return &m_lines; }
     QString folder() const { return m_folder; }
-    qreal pace() const;
     QVariantMap filter() const;
     QVariantMap survey() const { return m_survey; }
     QVariantMap state() const { return m_state; }
