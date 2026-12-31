@@ -29,18 +29,18 @@ Rectangle {
         color: Theme.text
         selectionColor: Qt.alpha(Theme.accent, 0.5)
         selectedTextColor: Theme.text
-        font { family: "monospace"; pixelSize: 12 }
+        font { family: "monospace"; pixelSize: Theme.px(12) }
         Keys.onEscapePressed: detail.closed()
     }
-    Rectangle { x: 14; y: 14; width: 9; height: 9; radius: 4.5; color: detail.priority <= 5 ? Say.tint(detail.priority) : Theme.faint }
+    Rectangle { x: 14; y: Theme.px(14); width: 9; height: 9; radius: 4.5; color: detail.priority <= 5 ? Say.tint(detail.priority) : Theme.faint }
     Text {
         anchors { left: parent.left; leftMargin: 31; right: does.left; rightMargin: 8 }
-        y: 10
+        y: Theme.px(10)
         elide: Text.ElideRight
         text: [Say.severity(detail.priority), detail.field("SYSLOG_IDENTIFIER") || detail.field("_COMM"), detail.line?.when ?? ""].filter(t => t).join("  ·  ")
         textFormat: Text.PlainText
         color: Theme.dim
-        font { pixelSize: 12; features: ({ "tnum": 1 }) }
+        font { pixelSize: Theme.px(12); features: ({ "tnum": 1 }) }
     }
     Row {
         id: does
@@ -52,7 +52,7 @@ Rectangle {
     }
     Flickable {
         id: body
-        anchors { fill: parent; topMargin: 36; leftMargin: 14; rightMargin: 6; bottomMargin: 8 }
+        anchors { fill: parent; topMargin: 8 + Theme.px(28); leftMargin: 14; rightMargin: 6; bottomMargin: 8 }
         contentHeight: all.height + 8
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -65,7 +65,7 @@ Rectangle {
             id: all
             width: body.width - 14
             spacing: 10
-            Plain { width: parent.width; text: detail.line?.message ?? ""; font.pixelSize: 13; Accessible.name: qsTr("Message") }
+            Plain { width: parent.width; text: detail.line?.message ?? ""; font.pixelSize: Theme.px(13); Accessible.name: qsTr("Message") }
             Flow {
                 width: parent.width
                 spacing: 6
@@ -80,11 +80,11 @@ Rectangle {
                     Item {
                         id: one
                         required property var modelData
-                        readonly property bool below: width < 460
+                        readonly property bool below: width < Theme.px(460)
                         width: parent.width
                         height: value.y + value.height
-                        Text { id: name; width: one.below ? parent.width : 190; elide: Text.ElideRight; text: one.modelData.name; textFormat: Text.PlainText; color: Theme.dim; font { family: "monospace"; pixelSize: 11 } }
-                        Plain { id: value; x: one.below ? 0 : 200; y: one.below ? name.height : 0; width: parent.width - x; font.pixelSize: 11; text: one.modelData.value + (one.modelData.cut ? "\n" + qsTr("… (%1 bytes in all; an exported file has them)").arg(Say.number(one.modelData.size)) : ""); Accessible.name: one.modelData.name }
+                        Text { id: name; width: one.below ? parent.width : Theme.px(190); elide: Text.ElideRight; text: one.modelData.name; textFormat: Text.PlainText; color: Theme.dim; font { family: "monospace"; pixelSize: Theme.px(11) } }
+                        Plain { id: value; x: one.below ? 0 : Theme.px(200); y: one.below ? name.height : 0; width: parent.width - x; font.pixelSize: Theme.px(11); text: one.modelData.value + (one.modelData.cut ? "\n" + qsTr("… (%1 bytes in all; an exported file has them)").arg(Say.number(one.modelData.size)) : ""); Accessible.name: one.modelData.name }
                     }
                 }
             }

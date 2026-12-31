@@ -126,7 +126,8 @@ private Q_SLOTS:
     {
         Open o(m_dir.path());
         o.pane->setProperty("pinned", false);
-        const auto place = [&] { const auto [cursor, off] = o.top(); return m_place.value(cursor, -100000) * 24. + off; };
+        const qreal row = o.pane->property("row").toReal(); // it grows with the letters
+        const auto place = [&] { const auto [cursor, off] = o.top(); return m_place.value(cursor, -100000) * row + off; };
         qreal expected = place();
         QRandomGenerator dice(21);
         int pages = 0;
@@ -134,13 +135,13 @@ private Q_SLOTS:
         for (const int way : {-1, 1, -1})
             for (int i = 0; i < 260; ++i) {
                 const qreal by = way * dice.bounded(100, 1100);
-                if (expected + by < 0 || (way > 0 && expected + by > 19900 * 24))
+                if (expected + by < 0 || (way > 0 && expected + by > 19900 * row))
                     break;
                 o.scroll(by);
                 expected += by;
                 QTest::qWait(i % 7 ? 1 : 25);
                 if (qAbs(place() - expected) > 1) // it ran faster than the reading: then it waits at the edge
-                    QVERIFY2(false, qPrintable(u"step %1 of %2: %3 lines away"_s.arg(i).arg(way).arg((place() - expected) / 24)));
+                    QVERIFY2(false, qPrintable(u"step %1 of %2: %3 lines away"_s.arg(i).arg(way).arg((place() - expected) / row)));
             }
         QVERIFY2(pages > 10, qPrintable(QString::number(pages)));
         QVERIFY(o.logs.lines()->count() <= Lines::Most + Lines::Step);

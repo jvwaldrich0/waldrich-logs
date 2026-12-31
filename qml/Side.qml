@@ -23,17 +23,17 @@ Item {
     TextBox {
         id: finder
         width: parent.width
-        implicitHeight: 32
+        implicitHeight: Theme.px(32)
         hint: qsTr("Find a service")
-        room: 20
+        room: Theme.px(28) - 8
         input.Keys.onEscapePressed: { text = ""; side.app.rest(); }
         input.Keys.onDownPressed: { list.currentIndex = side.rows.findIndex(r => !r.head); list.forceActiveFocus(); }
         onAccepted: { const first = side.rows.find(r => !r.head); if (first) side.app.go(first.where, first.unit); }
-        GlyphButton { anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } size: 14; glyph: finder.text ? "close" : "search"; label: finder.text ? qsTr("Clear") : qsTr("Find a service"); activeFocusOnTab: false; onClicked: finder.text ? finder.text = "" : finder.input.forceActiveFocus() }
+        GlyphButton { anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } size: Theme.px(14); glyph: finder.text ? "close" : "search"; label: finder.text ? qsTr("Clear") : qsTr("Find a service"); activeFocusOnTab: false; onClicked: finder.text ? finder.text = "" : finder.input.forceActiveFocus() }
     }
     ListView {
         id: list
-        anchors { fill: parent; topMargin: 40 }
+        anchors { fill: parent; topMargin: finder.height + 8 }
         clip: true
         reuseItems: true
         acceptedButtons: Qt.NoButton
@@ -74,16 +74,16 @@ Item {
             readonly property bool on: !head && side.app.filter.where === modelData.where && side.app.filter.unit === modelData.unit
             readonly property bool fresh: !!failure && !failure.seen
             width: list.width
-            height: head ? 34 : 30
+            height: Theme.px(head ? 34 : 30)
             Accessible.role: head ? Accessible.StaticText : Accessible.Button
             Accessible.name: head ? modelData.head : modelData.name
             Accessible.selected: on
             Accessible.onPressAction: { list.currentIndex = index; list.open(); }
             Rectangle { visible: !row.head; anchors { fill: parent; topMargin: 1; bottomMargin: 1 } radius: 10; color: row.on ? Qt.alpha(Theme.accent, Theme.dark ? 0.26 : 0.18) : over.containsMouse ? Theme.hover : "transparent"; border.width: row.ListView.isCurrentItem && list.activeFocus ? 2 : 0; border.color: Theme.accent }
-            Text { visible: row.head; anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 40; bottom: parent.bottom; bottomMargin: 6 } elide: Text.ElideRight; text: row.modelData.head ?? ""; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: 11; weight: Font.DemiBold } }
-            Glyph { visible: !row.head; x: 9; anchors.verticalCenter: parent.verticalCenter; size: 16; name: row.modelData.glyph ?? ""; color: row.failure ? (row.failure.running ? Theme.warning : Theme.danger) : row.on ? Theme.accent : Theme.dim }
-            Text { visible: !row.head; anchors { left: parent.left; leftMargin: 34; right: count.left; rightMargin: 4; verticalCenter: parent.verticalCenter } elide: Text.ElideMiddle; text: row.modelData.name ?? ""; textFormat: Text.PlainText; color: Theme.text; font { pixelSize: 13; weight: row.fresh ? Font.DemiBold : Font.Normal } }
-            Text { id: count; anchors { right: parent.right; rightMargin: 10; bottom: row.head ? parent.bottom : undefined; bottomMargin: 6; verticalCenter: row.head ? undefined : parent.verticalCenter } text: row.head ? row.modelData.count ?? "" : row.failure && row.failure.times > 1 ? Say.number(row.failure.times) + "×" : ""; color: Theme.dim; font { pixelSize: 11; features: ({ "tnum": 1 }) } }
+            Text { visible: row.head; anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: Theme.px(40); bottom: parent.bottom; bottomMargin: 6 } elide: Text.ElideRight; text: row.modelData.head ?? ""; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: Theme.px(11); weight: Font.DemiBold } }
+            Glyph { visible: !row.head; x: 9; anchors.verticalCenter: parent.verticalCenter; size: Theme.px(16); name: row.modelData.glyph ?? ""; color: row.failure ? (row.failure.running ? Theme.warning : Theme.danger) : row.on ? Theme.accent : Theme.dim }
+            Text { visible: !row.head; anchors { left: parent.left; leftMargin: 18 + Theme.px(16); right: count.left; rightMargin: 4; verticalCenter: parent.verticalCenter } elide: Text.ElideMiddle; text: row.modelData.name ?? ""; textFormat: Text.PlainText; color: Theme.text; font { pixelSize: Theme.px(13); weight: row.fresh ? Font.DemiBold : Font.Normal } }
+            Text { id: count; anchors { right: parent.right; rightMargin: 10; bottom: row.head ? parent.bottom : undefined; bottomMargin: 6; verticalCenter: row.head ? undefined : parent.verticalCenter } text: row.head ? row.modelData.count ?? "" : row.failure && row.failure.times > 1 ? Say.number(row.failure.times) + "×" : ""; color: Theme.dim; font { pixelSize: Theme.px(11); features: ({ "tnum": 1 }) } }
             MouseArea { id: over; anchors.fill: parent; enabled: !row.head; hoverEnabled: true; onClicked: { list.currentIndex = row.index; list.open(); } }
             Tip { shown: over.containsMouse && !!row.failure; above: false; text: row.failure ? [row.failure.reason, row.failure.at ? side.app.logs.moment(row.failure.at) : ""].filter(t => t).join(" ") : "" }
         }

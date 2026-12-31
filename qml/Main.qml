@@ -11,8 +11,8 @@ Window {
     readonly property var filter: logs.filter
     readonly property var survey: logs.survey
     readonly property bool filled: visibility === Window.Maximized || visibility === Window.FullScreen
-    readonly property bool compact: width < 760 // one thing at a time, and the side comes over it
-    readonly property int sideWidth: compact ? 0 : 222
+    readonly property bool compact: width < Theme.px(760) // one thing at a time, and the side comes over it
+    readonly property int sideWidth: compact ? 0 : Theme.px(222)
     readonly property bool sheetOpen: [preferences, period, question, picker, drawer].some(s => s.open)
     readonly property bool narrowed: filter.where !== "any" || filter.priority < 7 || filter.text !== "" || filter.boot !== "" || filter.since > 0 || filter.until > 0
     property bool reading: false // the chosen line with all of its fields
@@ -36,8 +36,8 @@ Window {
     title: scopeName + " — Logs"
     width: 1100
     height: 720
-    minimumWidth: 340
-    minimumHeight: 480
+    minimumWidth: Math.max(340, Theme.px(340))
+    minimumHeight: Math.max(480, Math.min(Theme.px(480), Screen.desktopAvailableHeight * 0.9))
     visible: true
     onVisibilityChanged: visibility => logs.sleep(visibility === Window.Minimized || visibility === Window.Hidden)
 
@@ -124,7 +124,7 @@ Window {
         sourceComponent: FileDialog { property bool json; title: qsTr("Export"); fileMode: FileDialog.SaveFile; currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation); onAccepted: window.logs.save(selectedFile, json) }
     }
 
-    Component.onCompleted: { Theme.pace = logs.pace; logs.refresh(); rest(); }
+    Component.onCompleted: { logs.refresh(); rest(); }
     Connections {
         target: window.logs
         function onFailed(text) { window.toast(text, "error"); }
@@ -186,7 +186,7 @@ Window {
                 window.startSystemMove();
         }
         onDoubleClicked: mouse => {
-            if (mouse.y < 48)
+            if (mouse.y < 18 + Theme.px(30))
                 window.filled ? window.showNormal() : window.showMaximized();
         }
     }
@@ -194,7 +194,7 @@ Window {
         id: beside
         active: !window.compact
         enabled: !window.sheetOpen // or Tab would leave the sheet
-        anchors { left: parent.left; leftMargin: 10; top: parent.top; topMargin: 50; bottom: parent.bottom; bottomMargin: 12 }
+        anchors { left: parent.left; leftMargin: 10; top: parent.top; topMargin: 36 + Theme.px(14); bottom: parent.bottom; bottomMargin: 12 }
         width: window.sideWidth - 20
         sourceComponent: Side { app: window }
     }
@@ -203,8 +203,8 @@ Window {
         id: main
         enabled: !window.sheetOpen
         anchors { fill: parent; leftMargin: window.sideWidth + (window.compact ? 10 : 14); rightMargin: window.compact ? 10 : 12; topMargin: 12; bottomMargin: 10 }
-        Text { id: head; x: window.compact ? 78 : 4; width: Math.min(implicitWidth, parent.width - x - tools.width - 8); height: 30; elide: Text.ElideMiddle; verticalAlignment: Text.AlignVCenter; text: window.scopeName; textFormat: Text.PlainText; color: Theme.text; font { pixelSize: window.compact ? 14 : 17; weight: Font.DemiBold } }
-        Text { visible: !window.compact; anchors { left: head.right; leftMargin: 12; right: tools.left; rightMargin: 8 } height: 32; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; text: window.logs.folder || (pane.day ? window.logs.day(pane.day) : ""); textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 12 }
+        Text { id: head; x: window.compact ? 78 : 4; width: Math.min(implicitWidth, parent.width - x - tools.width - 8); height: Theme.px(30); elide: Text.ElideMiddle; verticalAlignment: Text.AlignVCenter; text: window.scopeName; textFormat: Text.PlainText; color: Theme.text; font { pixelSize: Theme.px(window.compact ? 14 : 17); weight: Font.DemiBold } }
+        Text { visible: !window.compact; anchors { left: head.right; leftMargin: 12; right: tools.left; rightMargin: 8 } height: Theme.px(32); elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; text: window.logs.folder || (pane.day ? window.logs.day(pane.day) : ""); textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: Theme.px(12) }
         Row {
             id: tools
             anchors.right: parent.right
@@ -216,26 +216,26 @@ Window {
         }
         Flow {
             id: choices
-            y: 40
+            y: 10 + Theme.px(30)
             width: parent.width
             spacing: 6
             TextBox {
                 id: search
-                width: window.compact ? parent.width : Math.max(180, parent.width - severity.width - times.width - boot.width - (undo.visible ? undo.width + 6 : 0) - 20)
-                implicitHeight: 30
-                radius: 15
+                width: window.compact ? parent.width : Math.max(Theme.px(180), parent.width - severity.width - times.width - boot.width - (undo.visible ? undo.width + 6 : 0) - 20)
+                implicitHeight: Theme.px(30)
+                radius: height / 2
                 hint: qsTr("Search the messages")
-                room: 20
+                room: Theme.px(28) - 8
                 onEdited: wait.restart()
                 onAccepted: { wait.triggered(); window.rest(); }
                 input.Keys.onDownPressed: window.rest()
                 Timer { id: wait; interval: 250; onTriggered: { stop(); if (search.text !== window.filter.text) window.choose({ text: search.text }); } }
-                GlyphButton { anchors { right: parent.right; rightMargin: 1; verticalCenter: parent.verticalCenter } size: 15; glyph: search.text ? "close" : "search"; label: search.text ? qsTr("Clear") : qsTr("Search"); activeFocusOnTab: false; onClicked: { search.text = ""; wait.triggered(); search.input.forceActiveFocus(); } }
+                GlyphButton { anchors { right: parent.right; rightMargin: 1; verticalCenter: parent.verticalCenter } size: Theme.px(15); glyph: search.text ? "close" : "search"; label: search.text ? qsTr("Clear") : qsTr("Search"); activeFocusOnTab: false; onClicked: { search.text = ""; wait.triggered(); search.input.forceActiveFocus(); } }
             }
-            Chip { id: severity; implicitHeight: 30; radius: 15; glyph: "tune"; tint: Theme.accent; set: window.filter.priority < 7; text: Say.upTo(window.filter.priority); onClicked: window.severities(window.below(this)) }
-            Chip { id: times; implicitHeight: 30; radius: 15; glyph: "schedule"; tint: Theme.accent; set: window.filter.since > 0 || window.filter.until > 0; text: window.span_ === "own" ? [window.logs.moment(window.filter.since), window.logs.moment(window.filter.until)].map(t => t || "…").join(" – ") : window.spans[window.span_]; onClicked: window.periods(window.below(this)) }
-            Chip { id: boot; implicitHeight: 30; radius: 15; glyph: "power-settings-new"; tint: Theme.accent; set: window.filter.boot !== ""; text: window.filter.boot ? window.bootName(window.filter.boot) : qsTr("Every boot"); onClicked: window.boots(window.below(this)) }
-            GlyphButton { id: undo; visible: severity.set || times.set || boot.set; implicitHeight: 30; glyph: "close"; label: qsTr("Without these choices"); onClicked: window.clear() }
+            Chip { id: severity; implicitHeight: Theme.px(30); glyph: "tune"; tint: Theme.accent; set: window.filter.priority < 7; text: Say.upTo(window.filter.priority); onClicked: window.severities(window.below(this)) }
+            Chip { id: times; implicitHeight: Theme.px(30); glyph: "schedule"; tint: Theme.accent; set: window.filter.since > 0 || window.filter.until > 0; text: window.span_ === "own" ? [window.logs.moment(window.filter.since), window.logs.moment(window.filter.until)].map(t => t || "…").join(" – ") : window.spans[window.span_]; onClicked: window.periods(window.below(this)) }
+            Chip { id: boot; implicitHeight: Theme.px(30); glyph: "power-settings-new"; tint: Theme.accent; set: window.filter.boot !== ""; text: window.filter.boot ? window.bootName(window.filter.boot) : qsTr("Every boot"); onClicked: window.boots(window.below(this)) }
+            GlyphButton { id: undo; visible: severity.set || times.set || boot.set; implicitHeight: Theme.px(30); glyph: "close"; label: qsTr("Without these choices"); onClicked: window.clear() }
         }
         Rectangle { // what has to be known
             id: bar
@@ -253,22 +253,22 @@ Window {
             border.color: Qt.alpha(Theme.warning, 0.35)
             Accessible.role: Accessible.AlertMessage
             Accessible.name: last.text
-            Glyph { x: 12; y: 10; size: 18; name: "warning"; color: Theme.warning }
+            Glyph { x: 12; y: 7 + (Theme.px(24) - height) / 2; size: Theme.px(18); name: "warning"; color: Theme.warning }
             Flow {
                 id: inside
-                x: 40
+                x: 22 + Theme.px(18)
                 y: 8
-                width: parent.width - 80
+                width: parent.width - x - 12 - Theme.px(28)
                 spacing: 8
-                Text { width: Math.min(implicitWidth, inside.width); height: Math.max(implicitHeight, 24); verticalAlignment: Text.AlignVCenter; wrapMode: Text.Wrap; lineHeight: 1.12; text: bar.last.text; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 12 }
-                Repeater { model: bar.last.actions ?? []; PillButton { required property var modelData; opacity: 1; implicitHeight: 24; text: modelData.name; onClicked: modelData.act() } }
+                Text { width: Math.min(implicitWidth, inside.width); height: Math.max(implicitHeight, Theme.px(24)); verticalAlignment: Text.AlignVCenter; wrapMode: Text.Wrap; lineHeight: 1.12; text: bar.last.text; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: Theme.px(12) }
+                Repeater { model: bar.last.actions ?? []; PillButton { required property var modelData; opacity: 1; implicitHeight: Theme.px(24); text: modelData.name; onClicked: modelData.act() } }
             }
-            GlyphButton { visible: !!bar.last.close; anchors { right: parent.right; rightMargin: 6 } y: 5; glyph: "close"; label: qsTr("I saw it"); onClicked: window.hushed = [...window.hushed, bar.last.key] }
+            GlyphButton { visible: !!bar.last.close; anchors { right: parent.right; rightMargin: 6 } y: 7 + (Theme.px(24) - height) / 2; glyph: "close"; label: qsTr("I saw it"); onClicked: window.hushed = [...window.hushed, bar.last.key] }
         }
         Item {
             id: holder
-            anchors { fill: parent; topMargin: bar.y + bar.height + 8; bottomMargin: 34 }
-            readonly property bool cover: window.compact && height < 640 // no room for both
+            anchors { fill: parent; topMargin: bar.y + bar.height + 8; bottomMargin: 8 + foot.height }
+            readonly property bool cover: window.compact && height < Theme.px(640) // no room for both
             property real shown: window.reading ? 1 : 0
             Behavior on shown { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
             LineList {
@@ -284,7 +284,7 @@ Window {
                 id: detail
                 app: window
                 width: parent.width
-                height: holder.cover ? parent.height : Math.round(Math.min(380, parent.height * 0.48))
+                height: holder.cover ? parent.height : Math.round(Math.min(Theme.px(380), parent.height * 0.48))
                 y: parent.height - height * holder.shown
                 opacity: holder.shown
                 visible: holder.shown > 0
@@ -300,7 +300,7 @@ Window {
         Item { // what goes on
             id: foot
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 26
+            height: Theme.px(26)
             readonly property bool saving: window.logs.saving.lines !== undefined
             readonly property bool searching: slow.long && window.lines.busy
             Timer { id: slow; property bool long: false; interval: 250; running: window.lines.busy; onTriggered: long = true; onRunningChanged: if (running) long = false }
@@ -308,8 +308,7 @@ Window {
                 id: live
                 readonly property bool on: pane.pinned && window.lines.atEnd && !window.filter.until
                 visible: !window.filter.until && !(window.survey.private && !window.lines.count)
-                implicitHeight: 26
-                radius: 13
+                implicitHeight: Theme.px(26)
                 glyph: on ? "pause" : "play-arrow"
                 tint: Theme.good
                 set: on
@@ -322,20 +321,20 @@ Window {
                 text: foot.saving ? qsTr("Writing the file: %1 lines, %2").arg(Say.number(window.logs.saving.lines)).arg(window.logs.moment(window.logs.saving.at)) : foot.searching ? qsTr("Searching, now in %1").arg(window.logs.moment(window.lines.reached)) : window.lines.stopped ? qsTr("The search was stopped in %1").arg(window.logs.moment(window.lines.reached)) : window.lines.count && window.lines.atStart && window.lines.atEnd ? qsTr("%n line(s)", "", window.lines.count) : ""
                 textFormat: Text.PlainText
                 color: Theme.dim
-                font { pixelSize: 12; features: ({ "tnum": 1 }) }
+                font { pixelSize: Theme.px(12); features: ({ "tnum": 1 }) }
             }
             PillButton {
                 id: give
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 visible: foot.saving || foot.searching || window.lines.stopped
-                implicitHeight: 26
+                implicitHeight: Theme.px(26)
                 glyph: window.lines.stopped && !foot.saving ? "play-arrow" : "stop-circle"
                 text: foot.saving ? qsTr("Cancel") : window.lines.stopped ? qsTr("Go on") : qsTr("Stop")
                 onClicked: foot.saving ? window.logs.giveUp() : window.lines.stopped ? window.lines.go() : window.lines.stop()
             }
         }
     }
-    WindowButtons { x: 18; y: 17.5; window: window }
+    WindowButtons { x: 18; y: 2.5 + Theme.px(15); window: window }
 
     Item { // the side over a narrow window
         id: drawer
@@ -353,7 +352,7 @@ Window {
         Rectangle {
             x: parent.width - width * drawer.shown - 8
             y: 8
-            width: 262
+            width: Math.min(parent.width - 16, Theme.px(262))
             height: parent.height - 16
             radius: 16
             opacity: drawer.shown
@@ -363,7 +362,7 @@ Window {
             Loader { id: over; active: drawer.visible; anchors { fill: parent; margins: 12 } sourceComponent: Side { app: window } }
         }
     }
-    Toast { id: note; z: 60; lift: 44 }
+    Toast { id: note; z: 60; lift: 18 + foot.height }
     PreferencesSheet { id: preferences; app: window; z: 10 }
     PeriodSheet { id: period; app: window; z: 10 }
     AskSheet { id: question; app: window }

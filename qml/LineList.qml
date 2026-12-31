@@ -8,8 +8,8 @@ Item {
     readonly property var logs: app.logs
     readonly property var lines: logs.lines
     readonly property alias list: list
-    readonly property bool narrow: width < 560 // the message goes below
-    readonly property int row: narrow ? 42 : 24
+    readonly property bool narrow: width < Theme.px(560) // the message goes below
+    readonly property int row: Theme.px(narrow ? 42 : 24)
     property string chosen // the cursor of a line
     property bool pinned: true // it stays at the newest line
     property var held: null // what is seen, while rows come before it
@@ -137,20 +137,20 @@ Item {
                 border.color: Theme.accent
             }
             Rectangle { x: 4; y: 5; width: 3; height: parent.height - 10; radius: 1.5; color: Say.tint(line.priority) }
-            Text { id: clock; x: 14; y: pane.narrow ? 4 : (parent.height - height) / 2; text: line.clock; color: Theme.dim; font { pixelSize: 11; features: ({ "tnum": 1 }) } }
+            Text { id: clock; x: 14; y: pane.narrow ? Theme.px(4) : (parent.height - height) / 2; text: line.clock; color: Theme.dim; font { pixelSize: Theme.px(11); features: ({ "tnum": 1 }) } }
             Text {
-                x: 72
-                y: pane.narrow ? 4 : (parent.height - height) / 2
-                width: pane.narrow ? parent.width - x - 8 : 118
+                x: 14 + Theme.px(58)
+                y: pane.narrow ? Theme.px(4) : (parent.height - height) / 2
+                width: pane.narrow ? parent.width - x - 8 : Theme.px(118)
                 elide: Text.ElideRight
                 text: line.source
                 textFormat: Text.PlainText
                 color: Theme.dim
-                font.pixelSize: 11
+                font.pixelSize: Theme.px(11)
             }
             Text {
-                x: pane.narrow ? 14 : 200
-                y: pane.narrow ? 21 : (parent.height - height) / 2
+                x: pane.narrow ? 14 : 24 + Theme.px(58) + Theme.px(118)
+                y: pane.narrow ? Theme.px(21) : (parent.height - height) / 2
                 width: parent.width - x - (date.visible ? date.width + 16 : 8)
                 elide: Text.ElideRight
                 maximumLineCount: 1
@@ -158,10 +158,10 @@ Item {
                 text: line.message
                 textFormat: Text.PlainText
                 color: Say.ink(line.priority)
-                font { family: "monospace"; pixelSize: 12 }
+                font { family: "monospace"; pixelSize: Theme.px(12) }
             }
             Rectangle { visible: line.newDay && line.index > 0; width: parent.width; height: 1; color: Theme.line }
-            Text { id: date; visible: line.newDay && line.index > 0; anchors { right: parent.right; rightMargin: 10 } y: 4; text: visible ? pane.logs.day(line.day) : ""; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: 11; weight: Font.DemiBold } }
+            Text { id: date; visible: line.newDay && line.index > 0; anchors { right: parent.right; rightMargin: 10 } y: Theme.px(4); text: visible ? pane.logs.day(line.day) : ""; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: Theme.px(11); weight: Font.DemiBold } }
             MouseArea {
                 id: over
                 anchors.fill: parent
